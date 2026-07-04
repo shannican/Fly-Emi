@@ -1,9 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
 import { FaPlaneDeparture, FaBars, FaTimes } from "react-icons/fa";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
   const location = useLocation();
 
   const navLinks = [
@@ -14,15 +16,48 @@ const Navbar = () => {
 
   const isActive = (path) => location.pathname === path;
 
+  // Handle scroll hide/show
+  useEffect(() => {
+    const controlNavbar = () => {
+      const currentScrollY = window.scrollY;
+      
+      // If scrolling down and past 100px, hide navbar
+      if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        setIsVisible(false);
+      } 
+      // If scrolling up, show navbar
+      else if (currentScrollY < lastScrollY) {
+        setIsVisible(true);
+      }
+      // If at top, show navbar
+      else if (currentScrollY <= 100) {
+        setIsVisible(true);
+      }
+      
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", controlNavbar);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener("scroll", controlNavbar);
+    };
+  }, [lastScrollY]);
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-white/10">
+    <nav 
+      className={`fixed top-0 left-0 right-0 z-50 glass border-b border-white/10 transition-transform duration-300 ${
+        isVisible ? "translate-y-0" : "-translate-y-full"
+      }`}
+    >
       {/* Main Container */}
-     <div className="max-w-[1450px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div className="max-w-[1450px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
         <div className="flex items-center justify-between h-15">
 
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group shrink-0">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 flex items-center justify-center shadow-lg">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-r from-teal-900 to-teal-500 flex items-center justify-center shadow-lg">
               <FaPlaneDeparture className="text-white text-xl" />
             </div>
 
@@ -64,7 +99,7 @@ const Navbar = () => {
 
             <Link
               to="/register"
-              className="sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-white font-medium hover:scale-105 transition"
+              className="sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-teal-900 to-teal-700 text-white font-medium hover:scale-105 transition"
             >
               Get Started
             </Link>
@@ -113,7 +148,7 @@ const Navbar = () => {
             <Link
               to="/register"
               onClick={() => setIsOpen(false)}
-              className="block text-center bg-gradient-to-r from-teal-500 to-cyan-500 py-3 rounded-xl text-white"
+              className="block text-center bg-gradient-to-r from-teal-900 to-teal-700 py-3 rounded-xl text-white"
             >
               Get Started
             </Link>
